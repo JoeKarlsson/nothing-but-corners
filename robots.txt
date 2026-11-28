@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://corners.joekarlsson.com/sitemap.xml

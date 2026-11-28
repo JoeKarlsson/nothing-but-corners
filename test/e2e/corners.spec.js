@@ -6,6 +6,8 @@ test("loads with one logo, a zero count and share metadata", async ({ page }) =>
   await expect(page).toHaveTitle("Nothing But Corners");
   await expect(page.locator("#count")).toHaveText("0 corners");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og\.png$/);
+  await expect(page.locator("h1")).toHaveText("Nothing But Corners");
+  await expect(page.locator("h1")).toHaveCSS("clip-path", "inset(50%)");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "favicon.svg");
   await expect(page.locator("#sound")).toHaveAttribute("aria-label", "Turn sound on");
   expect(errors).toEqual([]);

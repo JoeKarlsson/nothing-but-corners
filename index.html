@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nothing But Corners</title>
 <meta name="description" content="The DVD screensaver with the boring parts taken out. It hits the corner every time.">
+<link rel="canonical" href="https://corners.joekarlsson.com/">
 <meta property="og:title" content="Nothing But Corners">
 <meta property="og:description" content="The DVD screensaver with the boring parts taken out. It hits the corner every time.">
 <meta property="og:url" content="https://corners.joekarlsson.com/">
@@ -81,12 +82,25 @@
   }
   #controls button[hidden] { display: none; }
   #controls svg { width: 24px; height: 24px; }
+  /* The page title is for search engines and screen readers; the screen stays a screensaver. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   #controls a:focus-visible,
   #controls button:focus-visible { outline: 2px solid var(--osd); outline-offset: 2px; }
 </style>
 <script src="analytics.js?v=e42cda98" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Nothing But Corners","url":"https://corners.joekarlsson.com/","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (runs in a web browser)","description":"The DVD screensaver with the boring parts taken out. It hits the corner every time.","author":{"@type":"Person","name":"Joe Karlsson","url":"https://www.joekarlsson.com/"}}
+</script>
 </head>
 <body>
+<h1 class="visually-hidden">Nothing But Corners</h1>
 <svg width="0" height="0" style="position: absolute" aria-hidden="true">
   <defs>
     <mask id="disc-cutout">
