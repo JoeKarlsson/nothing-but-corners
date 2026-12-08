@@ -39,7 +39,15 @@ Archivo Black loads from Google Fonts with `display=block`; the first logo waits
 - Stage: the full viewport, `overflow: hidden`, no scrolling. Logo width `clamp(140px, 20vw, 300px)`, aspect 2:1. Cruise speed is 0.2 of the screen diagonal per second, so a phone and a 2560px screen take the same time to cross.
 - On-screen display: fixed along the bottom, 16px from the sides and 10px from the bottom; the count on the left, the controls on the right with a 12px gap.
 - About and 404: one column, max 36rem, padding 3rem (404: 6rem) top, 4rem bottom.
-- No breakpoints.
+
+## Responsive behavior
+
+- **Breakpoints**: none. No `@media` width queries; everything sizes from the window in JS or with `clamp()`/`vw`.
+- **Stage scaling** (`index.html`): `measure()` reads `innerWidth`/`innerHeight` and the logo's size, sets the bounce box to the window minus the logo, and sets cruise speed to 0.2 of the window diagonal per second, so a phone and a 2560px screen take the same time corner to corner. Effect sizes scale with the window too (charge radius 15% of the short side, giant logo `min(50% width, 90% height)`, shockwave reach the diagonal). On `resize` each logo keeps its folded position inside the new box and re-aims for a corner. The logo is `clamp(140px, 20vw, 300px)` wide; the jackpot banner `clamp(64px, 15vw, 220px)`.
+- **Device pixel ratio**: the `#burst` and `#aura` canvases are sized `innerWidth x innerHeight x devicePixelRatio` with a matching `setTransform`, so confetti and bursts stay sharp on 2x and 3x screens. The logo is SVG.
+- **Phone (390 px) and 320 px**: the logo hits its 140px floor, so it is a larger share of a phone screen; the count and controls stay on one row along the bottom. `html, body` are `overflow: hidden`; no sideways scroll on the screensaver, about or 404 at 320, 390 or 1440 px (checked headless, 2026-12-08). About and 404 are one column with `max(1rem, env(safe-area-inset-left))` side padding.
+- **Wide (2560 px)**: the stage fills the whole window; the logo stops growing at 300px and the banner at 220px, so there is more black around them. About stays 36rem wide on black.
+- **Touch**: controls are 44x44px. `touch-action: manipulation` on the page; a tap anywhere but a control drops in another logo (`pointerdown`). The idle timer wakes only on `pointermove` and `keydown`, so on a phone a tap without a drag doesn't bring hidden controls back (see Known gaps). No `(hover: hover)` or `(pointer: coarse)` rules; hover isn't styled at all.
 
 ## Shapes and depth
 
@@ -96,4 +104,5 @@ No DECISIONS.md exists yet. Patterns the code holds to:
 ## Known gaps
 
 - Hover and pressed states of the controls are not styled; link hover on about/404 is not styled.
+- On touch screens, once the controls go idle a plain tap fires `pointerdown` but no `pointermove`, so it adds a logo without waking the controls; only a drag brings them back (seen headless with touch emulation, 2026-12-08). Not changed here because it is a behavior change, not layout.
 - Canvas drawing details (confetti, lightning, rocks, shards) are summarized, not specified.
