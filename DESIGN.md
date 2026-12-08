@@ -47,7 +47,7 @@ No radii, borders or shadows anywhere. Shapes are the logo's skewed wordmark and
 
 ## Components
 
-**Controls** (`#controls` in `index.html`: sound, about, full screen; 40x40px, 24px stroked icons, `#d8d8d8`)
+**Controls** (`#controls` in `index.html`: sound, about, full screen; 44x44px, 24px stroked icons, `#d8d8d8`)
 
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 | --- | --- | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ The sound icon shows a speaker with an X when muted. Keys: S toggles sound, F to
 
 **Logo**: one SVG template, colored with `currentColor`.
 
-**Links** (about, 404): white, underlined, 2px grey focus outline. Hover not styled.
+**Links** (about, 404): white, underlined, 2px grey focus outline. The about page's closing `.links` row pads each link 0.5rem top and bottom so it is a 44px tap target. Hover not styled.
 
 ## Motion
 
