@@ -69,15 +69,17 @@ Motion is the product. Values from `index.html` and `motion.js`:
 - Brake into a corner over the last 0.12s down to 18% speed (quadratic), then ricochet out at 1.9x and settle over 0.22s.
 - Squash and stretch on a hit: 560ms ease-out, passing through black then into the new color.
 - New logo pops in: 280ms ease-out, scale 0 to 1.15 to 1.
-- Screen flash: single color fades over its duration (ease-out); multi-color flashes step frame by frame.
+- Screen flash: single color fades over its duration (ease-out); multi-color flashes step frame by frame. Every full-screen flash starts at least 334ms after the last (`FLASH_MIN_GAP_MS` and `flashGate` in `motion.js`): a corner flash that comes sooner is skipped, the jam flashes every 400ms, and each impact frame, shard strobe step and dome edge re-roll holds 334ms.
 - Stage shake on a hit: `320ms + kick x 4ms` ease-out.
 - Banner: 1800ms, scales in from 0.2 with a -8deg turn, holds, fades; its text steps through the seven logo colors.
-- Rare events: a jackpot (1 in 35 corners with 4+ logos) and an overload at 50 logos (jam 1500ms, charge 2000ms, squeeze 260ms, fire 170ms, four 420ms bounces, 900ms wind-up, a slow leviathan, 50ms impact frames, dome and shatter explosions).
+- Rare events: a jackpot (1 in 35 corners with 4+ logos) and an overload at 50 logos (jam 1500ms, charge 2000ms, squeeze 260ms, fire 170ms, four 420ms bounces, 900ms wind-up, a slow leviathan, 334ms impact frames (one per bounce, three on the final corner), dome and shatter explosions).
 - Reduced motion: logos still travel and change color, but every flash, shake, squash, pop, banner, confetti, impact frame and stutter is skipped.
 
 ## Do's and don'ts
 
-No DECISIONS.md verdicts exist yet. Patterns the code holds to:
+- Don't flash the screen more than three times in any one second, for everyone, reduced motion or not (WCAG 2.3.1). Joe, 2026-12-08: "Yeah, you can fix both those issues." Route every new full-screen flash through `flashGate`; `test/e2e/flashes.spec.js` fails if two start less than 334ms apart.
+
+No DECISIONS.md exists yet. Patterns the code holds to:
 
 - Do keep the chrome grey `#d8d8d8` on black and let the logos carry all the color.
 - Do pick a different color each time (`pickDifferent` in `motion.js`), never the same one twice in a row.
@@ -94,5 +96,4 @@ No DECISIONS.md verdicts exist yet. Patterns the code holds to:
 ## Known gaps
 
 - Hover and pressed states of the controls are not styled; link hover on about/404 is not styled.
-- The full-screen impact frames swap colors every 50ms and the jam flashes about three times a second; they are skipped under reduced motion but otherwise run without a photosensitivity check.
 - Canvas drawing details (confetti, lightning, rocks, shards) are summarized, not specified.

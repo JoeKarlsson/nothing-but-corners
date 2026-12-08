@@ -1,6 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { brake, pickDifferent, along } from "../../motion.js";
+import { brake, pickDifferent, along, flashGate, FLASH_MIN_GAP_MS } from "../../motion.js";
+
+test("flashes stay under three a second (WCAG 2.3.1)", () => {
+  assert.ok(FLASH_MIN_GAP_MS >= 1000 / 3);
+  const gate = flashGate();
+  assert.ok(gate.ready(0));
+  gate.mark(0);
+  assert.ok(!gate.ready(FLASH_MIN_GAP_MS - 1));
+  assert.ok(gate.ready(FLASH_MIN_GAP_MS));
+  gate.mark(1000); // a step scheduled ahead holds the gate until after it
+  assert.ok(!gate.ready(1200));
+  gate.mark(500); // an earlier mark never moves it back
+  assert.ok(!gate.ready(1200));
+});
 
 test("brake keeps full speed outside the window", () => {
   assert.equal(brake(1, 0.12, 0.18), 1);

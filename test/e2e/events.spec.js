@@ -110,8 +110,9 @@ test("too many logos: jam, ki blast, four-corner tour, then a leviathan drifts i
 
   // The shatter runs its course, and the giant shrinks back into a normal
   // logo in that corner. Its shrink is a CSS animation, which runs on real
-  // time rather than the test's fake clock.
-  await page.clock.runFor(1000);
+  // time rather than the test's fake clock. Three 334ms impact frames, then the
+  // 450ms shatter hold and 250ms before the shrink starts.
+  await page.clock.runFor(2000);
   await expect.poll(async () => (await readState(page)).mode, { timeout: 5000 }).toBe("play");
   const reset = await readState(page);
   await expect(page.locator(".logo")).toHaveCount(1);
@@ -125,7 +126,8 @@ test("too many logos: jam, ki blast, four-corner tour, then a leviathan drifts i
 // which hid a crash that only happened on a real clock. This runs the whole
 // meltdown in real time, once, and fails on any page error.
 test("the whole meltdown runs on a real clock without errors", async ({ page }) => {
-  test.setTimeout(30_000);
+  // About 15s alone; the impact frames hold a third of a second each (WCAG 2.3.1)
+  test.setTimeout(40_000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?test");
@@ -136,7 +138,7 @@ test("the whole meltdown runs on a real clock without errors", async ({ page }) 
     }
   });
   expect(await page.evaluate(() => window.nothingButCorners.mode)).toBe("jam");
-  await page.waitForFunction(() => window.nothingButCorners.mode === "play", null, { timeout: 20_000 });
+  await page.waitForFunction(() => window.nothingButCorners.mode === "play", null, { timeout: 30_000 });
   expect(await page.evaluate(() => window.nothingButCorners.corners)).toBeGreaterThanOrEqual(6);
   expect(errors).toEqual([]);
 });

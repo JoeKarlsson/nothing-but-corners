@@ -15,6 +15,20 @@ export function pickDifferent(count, except, random = Math.random) {
   return next;
 }
 
+// WCAG 2.3.1: no more than three flashes in any one second, so full-screen
+// flashes start at least a third of a second apart.
+export const FLASH_MIN_GAP_MS = 334;
+
+// Spaces full-screen flashes. `ready` says whether one may start now; `mark`
+// records one that starts at `at` (a scheduled step may lie in the future).
+export function flashGate(gap = FLASH_MIN_GAP_MS) {
+  let last = -Infinity;
+  return {
+    ready: (now) => now - last >= gap,
+    mark: (at) => { last = Math.max(last, at); },
+  };
+}
+
 // CSS transform that stretches along an angle and squeezes across it.
 export function along(angle, stretch, squeeze) {
   return `rotate(${angle}rad) scale(${stretch}, ${squeeze}) rotate(${-angle}rad)`;

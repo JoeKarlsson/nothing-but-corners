@@ -148,7 +148,7 @@
 
 <script type="module">
 import { fold, planCornerRun, planJackpotRuns } from "./path.js?v=7cbfd074";
-import { brake as brakeCurve, pickDifferent, along } from "./motion.js?v=ddaa6305";
+import { brake as brakeCurve, pickDifferent, along, flashGate, FLASH_MIN_GAP_MS } from "./motion.js?v=ad255666";
 
 const COLORS = ["#ff4fd8", "#ff8a1f", "#ffe600", "#00e5ff", "#39ff6a", "#ff2b2b", "#ffffff"];
 const SOUND_FILES = {
@@ -185,8 +185,10 @@ const WINDUP_MS = 900; // stopped in the middle, winding up and swelling into a 
 // The leviathan: nearly screen-sized, drifting at one slow, steady speed
 // (a fraction of the screen diagonal per second) into two corners.
 const LEVIATHAN_SPEED = 0.085;
-const LEVIATHAN_IMPACT = [["#ff2b2b", "#000"], ["#000", "#ff2b2b"], ["#ff2b2b", "#000"]];
-const IMPACT_FRAME_MS = 50; // each flat two-color impact frame
+const LEVIATHAN_IMPACT = [["#ff2b2b", "#000"]];
+// Each flat two-color impact frame holds a third of a second: any faster
+// breaks WCAG 2.3.1's three flashes a second (Joe, 2026-12-08).
+const IMPACT_FRAME_MS = FLASH_MIN_GAP_MS;
 const DOME_EXPAND_MS = 520;
 const DOME_HOLD_MS = 450;
 const DOME_FADE_MS = 1000;
@@ -196,13 +198,14 @@ const SHATTER_FLY_MS = 1100; // then fly apart and fall away
 // corner, loud colors for the second.
 // Each of the four bounce corners gets its own pair; the final corner gets
 // the loudest set.
+// The bounces come every BOUNCE_MS, so each gets a single frame.
 const BOUNCE_IMPACTS = [
-  [["#fff", "#000"], ["#000", "#fff"], ["#fff", "#000"]],
-  [["#ff4fd8", "#000"], ["#000", "#ff4fd8"], ["#ff4fd8", "#000"]],
-  [["#ffe600", "#000"], ["#000", "#ffe600"], ["#ffe600", "#000"]],
-  [["#00e5ff", "#000"], ["#000", "#00e5ff"], ["#00e5ff", "#000"]],
+  [["#fff", "#000"]],
+  [["#ff4fd8", "#000"]],
+  [["#ffe600", "#000"]],
+  [["#00e5ff", "#000"]],
 ];
-const FINAL_IMPACT = [["#ff4fd8", "#000"], ["#000", "#ffe600"], ["#ffe600", "#000"], ["#000", "#ff4fd8"], ["#fff", "#000"]];
+const FINAL_IMPACT = [["#ff4fd8", "#000"], ["#000", "#ffe600"], ["#ffe600", "#000"]];
 const SHARD_COLORS = ["#ff4fd8", "#ffffff", "#ffe600", "#00e5ff", "#ff8a1f", "#000000"];
 const KI = { aura: "#ff4fd8", ring: "#ffe600", core: "#ffffff" };
 const DOME_LAYERS = [[1, "#ff2b2b"], [0.84, "#ff8a1f"], [0.68, "#ff4fd8"], [0.5, "#ffe600"], [0.32, "#ffffff"]];
@@ -220,6 +223,14 @@ const soundButton = document.getElementById("sound");
 const fullscreenButton = document.getElementById("fullscreen");
 const logoTemplate = document.getElementById("logo-template");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const testMode = new URLSearchParams(location.search).has("test");
+// Every full-screen flash goes through this gate, so no stretch has more than three a second.
+const flashes = flashGate();
+const flashLog = testMode ? [] : null; // when each full-screen flash started, for the test suite
+function markFlash(at) {
+  flashes.mark(at);
+  flashLog?.push(at);
+}
 
 let width, height, speed, logoWidth, logoHeight;
 let corners = 0;
@@ -339,6 +350,11 @@ function squashAndStretch(svg, inAngle, outAngle, left, top, color) {
 
 function flashScreen(colors, duration) {
   if (reduceMotion) return;
+  const now = performance.now();
+  if (!flashes.ready(now)) return;
+  // Each color step counts as a flash of its own, so only as many as fit a third of a second apart.
+  colors = colors.slice(0, Math.max(1, Math.floor(duration / FLASH_MIN_GAP_MS)));
+  colors.forEach((_, i) => markFlash(now + (i * duration) / colors.length));
   const frames = colors.length === 1
     ? [{ opacity: 1, background: colors[0] }, { opacity: 1, background: colors[0], offset: 0.12 }, { opacity: 0, background: colors[0] }]
     : [...colors.map((background) => ({ opacity: 1, background })), { opacity: 0, background: colors.at(-1) }];
@@ -461,12 +477,13 @@ function updateRings(seconds) {
 }
 
 // A circle with a rough, flame-like edge, redrawn every frame so it flickers.
-function jaggedCircle(context, x, y, radius, roughness, color, points = 30) {
+// `jag` holds the edge's random offsets (points + 1 of them) when the caller keeps them between frames.
+function jaggedCircle(context, x, y, radius, roughness, color, points = 30, jag = null) {
   context.fillStyle = color;
   context.beginPath();
   for (let i = 0; i <= points; i++) {
     const angle = (i / points) * Math.PI * 2;
-    const r = radius * (1 - roughness / 2 + Math.random() * roughness);
+    const r = radius * (1 - roughness / 2 + (jag ? jag[i] : Math.random()) * roughness);
     if (i === 0) context.moveTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
     else context.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
   }
@@ -584,7 +601,7 @@ function startJam() {
     }
     if (!reduceMotion) {
       stage.style.transform = `translate(${(Math.random() - 0.5) * 16}px, ${(Math.random() - 0.5) * 10}px)`;
-      if (beat % 4 === 0) flashScreen([COLORS[beat % COLORS.length]], 120);
+      if (beat % 5 === 0) flashScreen([COLORS[beat % COLORS.length]], 120); // every 400ms: under 3 a second
     }
   }, 80);
   setTimeout(() => {
@@ -957,6 +974,12 @@ function drawImpactFlash(now) {
     giant.element.style.color = KI.core;
     return;
   }
+  // A new frame gets new spikes; redrawing random ones every animation frame flickered at 60Hz.
+  if (impactFlash.frame !== frame) {
+    impactFlash.frame = frame;
+    impactFlash.spikes = Array.from({ length: 25 }, (_, i) => (i % 2 ? 0.15 + Math.random() * 0.15 : 0.5 + Math.random() * 0.5));
+    markFlash(now);
+  }
   const [background, ink] = frames[frame];
   flash.style.opacity = "1";
   flash.style.background = background;
@@ -966,7 +989,7 @@ function drawImpactFlash(now) {
   burst.beginPath();
   for (let i = 0; i <= 24; i++) {
     const angle = (i / 24) * Math.PI * 2;
-    const r = i % 2 ? reach * (0.15 + Math.random() * 0.15) : reach * (0.5 + Math.random() * 0.5);
+    const r = reach * impactFlash.spikes[i];
     if (i === 0) burst.moveTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
     else burst.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
   }
@@ -1006,7 +1029,14 @@ function drawDome(dome, now) {
   if (t < DOME_EXPAND_MS + DOME_HOLD_MS) {
     const grow = 1 - (1 - Math.min(1, t / DOME_EXPAND_MS)) ** 4;
     const boil = t > DOME_EXPAND_MS ? 1 + 0.03 * Math.sin(t / 30) : 1;
-    for (const [scale, color] of DOME_LAYERS) jaggedCircle(burst, x, y, radius * grow * scale * boil, 0.12, color, 40);
+    // New jagged edges at most every third of a second: re-rolled every frame, the
+    // color bands between the layers flickered at 60Hz.
+    const step = Math.floor(t / FLASH_MIN_GAP_MS);
+    if (dome.jagStep !== step) {
+      dome.jagStep = step;
+      dome.jags = DOME_LAYERS.map(() => Array.from({ length: 41 }, Math.random));
+    }
+    DOME_LAYERS.forEach(([scale, color], i) => jaggedCircle(burst, x, y, radius * grow * scale * boil, 0.12, color, 40, dome.jags[i]));
     return;
   }
   if (!dome.puffs) {
@@ -1067,8 +1097,12 @@ function startShatter(x, y) {
 function drawShatter(now) {
   const t = since(shatter.start, now);
   const { x, y, reach, shards } = shatter;
-  const strobe = Math.floor(t / 45);
   const flying = t > SHATTER_HOLD_MS;
+  const strobe = Math.floor(t / FLASH_MIN_GAP_MS);
+  if (!flying && shatter.strobe !== strobe) {
+    shatter.strobe = strobe;
+    markFlash(now);
+  }
   const fly = flying ? Math.min(1, (t - SHATTER_HOLD_MS) / SHATTER_FLY_MS) : 0;
   const elapsed = flying ? (t - SHATTER_HOLD_MS) / 1000 : 0;
   const open = Math.min(1, t / 110);
@@ -1387,13 +1421,14 @@ addEventListener("keydown", () => wake());
 wake(6000);
 
 // Read-only peek at the state, plus a way to force the rare event, for the test suite.
-if (new URLSearchParams(location.search).has("test")) {
+if (testMode) {
   window.nothingButCorners = {
     get mode() { return mode; },
     get corners() { return corners; },
     get jackpotActive() { return Boolean(jackpot); },
     get soundsLoaded() { return Boolean(sounds); },
     get bounds() { return { width, height }; },
+    get flashLog() { return [...flashLog]; },
     get logos() { return logos.map((logo) => ({ x: fold(logo.x, width), y: fold(logo.y, height), color: logo.element.style.color })); },
     startJackpot,
   };
