@@ -1,0 +1,99 @@
+# Nothing But Corners design
+
+How Nothing But Corners looks as built, for agents making visual changes. Update this file in the same commit as any visual change. There is no DECISIONS.md yet; if one is added, it outranks this file.
+
+## Overview
+
+The DVD screensaver, played straight: colored DVD Video logos drift across a black screen and every one lands in a corner, with cartoon squash, a screen flash, confetti and a cheer. The chrome is a dim TV on-screen display (a corner count and three line icons) that hides itself when the mouse is still. It is not a website layout: everything is one full-screen, non-scrolling stage. The about and 404 pages are plain single-column text on black.
+
+## Colors
+
+| Name | Hex | Role | Source |
+| --- | --- | --- | --- |
+| `--screen` | `#000` | Background of every page | `index.html` |
+| `--osd` | `#d8d8d8` | On-screen display text and icons, focus rings, body text on about/404 | `index.html`, `about.html`, `404.html` |
+| White | `#fff` / `#ffffff` | Headings and links on about/404; one of the logo colors; energy-ball core | `about.html`, `404.html`, `index.html` |
+| Logo colors | `#ff4fd8` pink, `#ff8a1f` orange, `#ffe600` yellow, `#00e5ff` cyan, `#39ff6a` green, `#ff2b2b` red, `#ffffff` white | Each logo's color; changes on every corner, never repeating back to back; banner text cycles through them | `index.html` (`COLORS`) |
+| Impact frames | pairs of black with white, pink, yellow, cyan or red | Flat two-color full-screen frames on the rare big events | `index.html` (`BOUNCE_IMPACTS`, `FINAL_IMPACT`, `LEVIATHAN_IMPACT`) |
+| Energy ball | aura `#ff4fd8`, ring `#ffe600`, core `#ffffff` | The overload event | `index.html` (`KI`) |
+| Explosion dome | `#ff2b2b`, `#ff8a1f`, `#ff4fd8`, `#ffe600`, `#ffffff` from outside in | The overload finale | `index.html` (`DOME_LAYERS`) |
+| Favicon | `#ff4fd8` on `#000` | DVD mark | `favicon.svg` |
+
+The chrome is grey on black only; all color belongs to the logos and the hit effects. Pink `#ff4fd8` is the brand color (favicon, README badge).
+
+## Typography
+
+| Role | Font | Size | Weight | Line height | Where |
+| --- | --- | --- | --- | --- | --- |
+| On-screen display (count) | Helvetica, Arial | 15px | 400 | 1.2 | `#osd`, `index.html` |
+| Corner banner | Archivo Black, fallback Arial Black | `clamp(64px, 15vw, 220px)` | 400 (the face is black) | 1 | `#banner`, `index.html` |
+| Logo "DVD" | Archivo Black, 66 units, squeezed to 176 units wide, skewed -15deg | in a 200x100 SVG | 400 | n/a | `#logo-template`, `index.html` |
+| Logo "VIDEO" | Helvetica, Arial, 15 units, letter spacing 5 | knocked out of the disc | 700 | n/a | `#disc-cutout`, `index.html` |
+| About/404 body | Helvetica, Arial | 18px | 400 | 1.6 | `about.html`, `404.html` |
+| About/404 headings | Archivo Black | h1 2.4rem, h2 1.4rem | 400 | 1.1 | `about.html`, `404.html` |
+
+Archivo Black loads from Google Fonts with `display=block`; the first logo waits for `document.fonts.ready` so it measures the real face.
+
+## Layout
+
+- Stage: the full viewport, `overflow: hidden`, no scrolling. Logo width `clamp(140px, 20vw, 300px)`, aspect 2:1. Cruise speed is 0.2 of the screen diagonal per second, so a phone and a 2560px screen take the same time to cross.
+- On-screen display: fixed along the bottom, 16px from the sides and 10px from the bottom; the count on the left, the controls on the right with a 12px gap.
+- About and 404: one column, max 36rem, padding 3rem (404: 6rem) top, 4rem bottom.
+- No breakpoints.
+
+## Shapes and depth
+
+No radii, borders or shadows anywhere. Shapes are the logo's skewed wordmark and disc ellipse, 2:1 rectangular confetti (5-14px, spinning, in the logo colors), ring shockwaves and canvas starbursts.
+
+## Components
+
+**Controls** (`#controls` in `index.html`: sound, about, full screen; 40x40px, 24px stroked icons, `#d8d8d8`)
+
+| Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
+| --- | --- | --- | --- | --- | --- |
+| Icon button / link | Transparent, grey line icon | Not styled | Not styled | 2px `#d8d8d8` outline, 2px offset | n/a (full screen is `hidden` where unsupported) |
+| Idle | Hidden (`visibility: hidden`) with the cursor after 2.5s without pointer or key input; 6s on arrival | | | | |
+
+The sound icon shows a speaker with an X when muted. Keys: S toggles sound, F toggles full screen.
+
+**Corner count**: "N corners", `aria-live="polite"`; pops from 1.6x scale on each corner.
+
+**Logo**: one SVG template, colored with `currentColor`.
+
+**Links** (about, 404): white, underlined, 2px grey focus outline. Hover not styled.
+
+## Motion
+
+Motion is the product. Values from `index.html` and `motion.js`:
+
+- Brake into a corner over the last 0.12s down to 18% speed (quadratic), then ricochet out at 1.9x and settle over 0.22s.
+- Squash and stretch on a hit: 560ms ease-out, passing through black then into the new color.
+- New logo pops in: 280ms ease-out, scale 0 to 1.15 to 1.
+- Screen flash: single color fades over its duration (ease-out); multi-color flashes step frame by frame.
+- Stage shake on a hit: `320ms + kick x 4ms` ease-out.
+- Banner: 1800ms, scales in from 0.2 with a -8deg turn, holds, fades; its text steps through the seven logo colors.
+- Rare events: a jackpot (1 in 35 corners with 4+ logos) and an overload at 50 logos (jam 1500ms, charge 2000ms, squeeze 260ms, fire 170ms, four 420ms bounces, 900ms wind-up, a slow leviathan, 50ms impact frames, dome and shatter explosions).
+- Reduced motion: logos still travel and change color, but every flash, shake, squash, pop, banner, confetti, impact frame and stutter is skipped.
+
+## Do's and don'ts
+
+No DECISIONS.md verdicts exist yet. Patterns the code holds to:
+
+- Do keep the chrome grey `#d8d8d8` on black and let the logos carry all the color.
+- Do pick a different color each time (`pickDifferent` in `motion.js`), never the same one twice in a row.
+- Do scale sizes and speeds to the viewport (`clamp`, screen diagonal), not fixed pixels.
+- Do keep the page a screensaver: no scrolling, no visible headings, controls that hide when idle.
+- Don't add any effect that ignores `prefers-reduced-motion`.
+
+## Example prompts
+
+1. "Add a new hit effect in `index.html` that runs on each corner: skip it when `reduceMotion` is true, use only the colors in `COLORS`, and keep it under the 560ms squash-and-stretch."
+2. "Add a fourth control to `#controls`: a 40x40px button with a 24px `currentColor` stroked icon (stroke width 2, round caps), a 2px `#d8d8d8` focus outline, hidden with the others when `body.idle`, and a single-letter key shortcut."
+3. "Add a banner for a new milestone with `showBanner(text)`: Archivo Black at `clamp(64px, 15vw, 220px)`, centered, cycling through the logo colors over 1800ms."
+
+## Known gaps
+
+- Hover and pressed states of the controls are not styled; link hover on about/404 is not styled.
+- Focus can sit on a control while idle hides it (`visibility: hidden` after 2.5s without input).
+- The full-screen impact frames swap colors every 50ms and the jam flashes about three times a second; they are skipped under reduced motion but otherwise run without a photosensitivity check.
+- Canvas drawing details (confetti, lightning, rocks, shards) are summarized, not specified.
