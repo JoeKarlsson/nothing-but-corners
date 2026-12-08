@@ -47,7 +47,7 @@ Archivo Black loads from Google Fonts with `display=block`; the first logo waits
 - **Device pixel ratio**: the `#burst` and `#aura` canvases are sized `innerWidth x innerHeight x devicePixelRatio` with a matching `setTransform`, so confetti and bursts stay sharp on 2x and 3x screens. The logo is SVG.
 - **Phone (390 px) and 320 px**: the logo hits its 140px floor, so it is a larger share of a phone screen; the count and controls stay on one row along the bottom. `html, body` are `overflow: hidden`; no sideways scroll on the screensaver, about or 404 at 320, 390 or 1440 px (checked headless, 2026-12-08). About and 404 are one column with `max(1rem, env(safe-area-inset-left))` side padding.
 - **Wide (2560 px)**: the stage fills the whole window; the logo stops growing at 300px and the banner at 220px, so there is more black around them. About stays 36rem wide on black.
-- **Touch**: controls are 44x44px. `touch-action: manipulation` on the page; a tap anywhere but a control drops in another logo (`pointerdown`). The idle timer wakes only on `pointermove` and `keydown`, so on a phone a tap without a drag doesn't bring hidden controls back (see Known gaps). No `(hover: hover)` or `(pointer: coarse)` rules; hover isn't styled at all.
+- **Touch**: controls are 44x44px. `touch-action: manipulation` on the page; a tap anywhere but a control drops in another logo (`pointerdown`). The idle timer wakes on `pointermove`, `pointerdown` and `keydown`, so a tap on a phone brings hidden controls back as well as dropping the logo. No `(hover: hover)` or `(pointer: coarse)` rules; hover isn't styled at all.
 
 ## Shapes and depth
 
@@ -104,5 +104,4 @@ No DECISIONS.md exists yet. Patterns the code holds to:
 ## Known gaps
 
 - Hover and pressed states of the controls are not styled; link hover on about/404 is not styled.
-- On touch screens, once the controls go idle a plain tap fires `pointerdown` but no `pointermove`, so it adds a logo without waking the controls; only a drag brings them back (seen headless with touch emulation, 2026-12-08). Not changed here because it is a behavior change, not layout.
 - Canvas drawing details (confetti, lightning, rocks, shards) are summarized, not specified.

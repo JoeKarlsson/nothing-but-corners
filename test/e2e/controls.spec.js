@@ -56,6 +56,20 @@ test("the controls show for a while on arrival, hide when idle and come back on 
   await expect(page.locator("#sound")).toBeVisible();
 });
 
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("a tap brings hidden controls back and still drops in a logo", async ({ page }) => {
+    await openPage(page);
+    await page.clock.runFor(6500);
+    await expect(page.locator("#sound")).toBeHidden();
+    const before = await page.locator(".logo").count();
+    await page.touchscreen.tap(300, 300);
+    await expect(page.locator("#sound")).toBeVisible();
+    await expect(page.locator(".logo")).toHaveCount(before + 1);
+  });
+});
+
 test("a control with keyboard focus stays visible while idle, and they hide once focus leaves", async ({ page }) => {
   await openPage(page);
   await page.keyboard.press("Tab");

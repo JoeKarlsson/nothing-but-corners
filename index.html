@@ -1433,6 +1433,8 @@ function wake(delay = 2500) {
   idleTimer = setTimeout(() => (document.querySelector("#controls :focus-visible") ? wake() : document.body.classList.add("idle")), delay);
 }
 addEventListener("pointermove", () => wake());
+// A tap on a touch screen fires pointerdown with no pointermove
+addEventListener("pointerdown", () => wake());
 addEventListener("keydown", () => wake());
 wake(6000);
 
