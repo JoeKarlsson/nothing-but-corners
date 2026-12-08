@@ -1379,7 +1379,8 @@ let idleTimer;
 function wake(delay = 2500) {
   document.body.classList.remove("idle");
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => document.body.classList.add("idle"), delay);
+  // Never hide a control out from under keyboard focus; check again later instead.
+  idleTimer = setTimeout(() => (document.querySelector("#controls :focus-visible") ? wake() : document.body.classList.add("idle")), delay);
 }
 addEventListener("pointermove", () => wake());
 addEventListener("keydown", () => wake());

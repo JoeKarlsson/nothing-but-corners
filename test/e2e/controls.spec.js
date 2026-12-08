@@ -56,6 +56,24 @@ test("the controls show for a while on arrival, hide when idle and come back on 
   await expect(page.locator("#sound")).toBeVisible();
 });
 
+test("a control with keyboard focus stays visible while idle, and they hide once focus leaves", async ({ page }) => {
+  await openPage(page);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#sound")).toBeFocused();
+  await page.clock.runFor(10000);
+  await expect(page.locator("#sound")).toBeVisible();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.clock.runFor(3000);
+  await expect(page.locator("#sound")).toBeHidden();
+});
+
+test("a clicked control still hides when idle", async ({ page }) => {
+  await openPage(page);
+  await page.locator("#sound").click();
+  await page.clock.runFor(3000);
+  await expect(page.locator("#sound")).toBeHidden();
+});
+
 test("the about button opens the artist statement without dropping a logo", async ({ page }) => {
   await openPage(page);
   const before = await page.locator(".logo").count();

@@ -52,7 +52,7 @@ No radii, borders or shadows anywhere. Shapes are the logo's skewed wordmark and
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 | --- | --- | --- | --- | --- | --- |
 | Icon button / link | Transparent, grey line icon | Not styled | Not styled | 2px `#d8d8d8` outline, 2px offset | n/a (full screen is `hidden` where unsupported) |
-| Idle | Hidden (`visibility: hidden`) with the cursor after 2.5s without pointer or key input; 6s on arrival | | | | |
+| Idle | Hidden (`visibility: hidden`) with the cursor after 2.5s without pointer or key input; 6s on arrival; never while a control has keyboard focus | | | | |
 
 The sound icon shows a speaker with an X when muted. Keys: S toggles sound, F toggles full screen.
 
@@ -94,6 +94,5 @@ No DECISIONS.md verdicts exist yet. Patterns the code holds to:
 ## Known gaps
 
 - Hover and pressed states of the controls are not styled; link hover on about/404 is not styled.
-- Focus can sit on a control while idle hides it (`visibility: hidden` after 2.5s without input).
 - The full-screen impact frames swap colors every 50ms and the jam flashes about three times a second; they are skipped under reduced motion but otherwise run without a photosensitivity check.
 - Canvas drawing details (confetti, lightning, rocks, shards) are summarized, not specified.
