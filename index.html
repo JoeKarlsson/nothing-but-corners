@@ -348,17 +348,32 @@ function squashAndStretch(svg, inAngle, outAngle, left, top, color) {
   );
 }
 
+// Only as many colors as fit a third of a second apart in `duration`: each step is a flash of its own.
+function colorSteps(colors, duration) {
+  return colors.slice(0, Math.max(1, Math.floor(duration / FLASH_MIN_GAP_MS)));
+}
+
+// Keyframes that hold each color for an equal share of the animation. The
+// easing goes on every keyframe: on the whole animation, steps(1, end) held
+// the first color the whole time and the rest never showed.
+function steppedFrames(colors, toFrame, last) {
+  return [...colors.map((color) => ({ ...toFrame(color), easing: "steps(1, end)" })), last];
+}
+
 function flashScreen(colors, duration) {
   if (reduceMotion) return;
   const now = performance.now();
   if (!flashes.ready(now)) return;
-  // Each color step counts as a flash of its own, so only as many as fit a third of a second apart.
-  colors = colors.slice(0, Math.max(1, Math.floor(duration / FLASH_MIN_GAP_MS)));
+  colors = colorSteps(colors, duration);
   colors.forEach((_, i) => markFlash(now + (i * duration) / colors.length));
-  const frames = colors.length === 1
-    ? [{ opacity: 1, background: colors[0] }, { opacity: 1, background: colors[0], offset: 0.12 }, { opacity: 0, background: colors[0] }]
-    : [...colors.map((background) => ({ opacity: 1, background })), { opacity: 0, background: colors.at(-1) }];
-  flash.animate(frames, { duration, easing: colors.length === 1 ? "ease-out" : "steps(1, end)" });
+  if (colors.length === 1) {
+    flash.animate(
+      [{ opacity: 1, background: colors[0] }, { opacity: 1, background: colors[0], offset: 0.12 }, { opacity: 0, background: colors[0] }],
+      { duration, easing: "ease-out" }
+    );
+    return;
+  }
+  flash.animate(steppedFrames(colors, (background) => ({ opacity: 1, background }), { opacity: 0, background: colors.at(-1) }), { duration });
 }
 
 function shakeStage(towardX, towardY, kick) {
@@ -387,7 +402,8 @@ function showBanner(text) {
     ],
     { duration: 1800, easing: "ease-out" }
   );
-  bannerText.animate(COLORS.map((color) => ({ color })), { duration: 1800, easing: "steps(7, end)" });
+  const colors = colorSteps(COLORS, 1800);
+  bannerText.animate(steppedFrames(colors, (color) => ({ color }), { color: colors.at(-1) }), { duration: 1800 });
 }
 
 function sprayConfetti(left, top, count) {

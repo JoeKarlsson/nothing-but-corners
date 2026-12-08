@@ -13,7 +13,7 @@ The DVD screensaver, played straight: colored DVD Video logos drift across a bla
 | `--screen` | `#000` | Background of every page | `index.html` |
 | `--osd` | `#d8d8d8` | On-screen display text and icons, focus rings, body text on about/404 | `index.html`, `about.html`, `404.html` |
 | White | `#fff` / `#ffffff` | Headings and links on about/404; one of the logo colors; energy-ball core | `about.html`, `404.html`, `index.html` |
-| Logo colors | `#ff4fd8` pink, `#ff8a1f` orange, `#ffe600` yellow, `#00e5ff` cyan, `#39ff6a` green, `#ff2b2b` red, `#ffffff` white | Each logo's color; changes on every corner, never repeating back to back; banner text cycles through them | `index.html` (`COLORS`) |
+| Logo colors | `#ff4fd8` pink, `#ff8a1f` orange, `#ffe600` yellow, `#00e5ff` cyan, `#39ff6a` green, `#ff2b2b` red, `#ffffff` white | Each logo's color; changes on every corner, never repeating back to back; banner text steps through the first five | `index.html` (`COLORS`) |
 | Impact frames | pairs of black with white, pink, yellow, cyan or red | Flat two-color full-screen frames on the rare big events | `index.html` (`BOUNCE_IMPACTS`, `FINAL_IMPACT`, `LEVIATHAN_IMPACT`) |
 | Energy ball | aura `#ff4fd8`, ring `#ffe600`, core `#ffffff` | The overload event | `index.html` (`KI`) |
 | Explosion dome | `#ff2b2b`, `#ff8a1f`, `#ff4fd8`, `#ffe600`, `#ffffff` from outside in | The overload finale | `index.html` (`DOME_LAYERS`) |
@@ -69,9 +69,9 @@ Motion is the product. Values from `index.html` and `motion.js`:
 - Brake into a corner over the last 0.12s down to 18% speed (quadratic), then ricochet out at 1.9x and settle over 0.22s.
 - Squash and stretch on a hit: 560ms ease-out, passing through black then into the new color.
 - New logo pops in: 280ms ease-out, scale 0 to 1.15 to 1.
-- Screen flash: single color fades over its duration (ease-out); multi-color flashes step frame by frame. Every full-screen flash starts at least 334ms after the last (`FLASH_MIN_GAP_MS` and `flashGate` in `motion.js`): a corner flash that comes sooner is skipped, the jam flashes every 400ms, and each impact frame, shard strobe step and dome edge re-roll holds 334ms.
+- Screen flash: single color fades over its duration (ease-out); multi-color flashes hold each color for an equal share, as many colors as fit 334ms apart (the jackpot: pink, orange, yellow, about 367ms each over 1100ms). Every full-screen flash starts at least 334ms after the last (`FLASH_MIN_GAP_MS` and `flashGate` in `motion.js`): a corner flash that comes sooner is skipped, the jam flashes every 400ms, and each impact frame, shard strobe step and dome edge re-roll holds 334ms.
 - Stage shake on a hit: `320ms + kick x 4ms` ease-out.
-- Banner: 1800ms, scales in from 0.2 with a -8deg turn, holds, fades; its text steps through the seven logo colors.
+- Banner: 1800ms, scales in from 0.2 with a -8deg turn, holds, fades; its text steps through the first five logo colors, 360ms each (`colorSteps`, the same 334ms floor as the screen flashes).
 - Rare events: a jackpot (1 in 35 corners with 4+ logos) and an overload at 50 logos (jam 1500ms, charge 2000ms, squeeze 260ms, fire 170ms, four 420ms bounces, 900ms wind-up, a slow leviathan, 334ms impact frames (one per bounce, three on the final corner), dome and shatter explosions).
 - Reduced motion: logos still travel and change color, but every flash, shake, squash, pop, banner, confetti, impact frame and stutter is skipped.
 
