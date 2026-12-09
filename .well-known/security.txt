@@ -1,0 +1,4 @@
+Contact: https://github.com/JoeKarlsson/nothing-but-corners/security/advisories/new
+Expires: 2027-12-09T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://corners.joekarlsson.com/.well-known/security.txt
