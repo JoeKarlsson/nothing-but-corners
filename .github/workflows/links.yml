@@ -1,0 +1,26 @@
+name: links
+
+# A link to another site (the fonts, the repo, the write-up) can die between commits, so this runs weekly on the
+# pages Pages serves (the repo root; there is no build) and fails the run, which emails Joe.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # no container: lychee-action runs its script from the host's action path, which a container job can't see
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --config .lychee.toml --root-dir ${{ github.workspace }} .
+          # unauthenticated github.com checks get 503s
+          token: ${{ secrets.GITHUB_TOKEN }}

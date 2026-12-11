@@ -1,0 +1,6 @@
+# Links to other sites only: the Playwright suite already checks this site's own pages.
+scheme = ["https", "http"]
+exclude_path = ["node_modules", "test", "test-results"]
+max_concurrency = 8
+max_retries = 3
+retry_wait_time = 5
